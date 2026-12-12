@@ -31,13 +31,17 @@ import kotlinx.datetime.toLocalDateTime
 @Composable
 fun StickNoteTimePicker(
     modifier: Modifier = Modifier,
-    onSucces: (Int,Int) -> Unit,
+    onSucces: (Int, Int) -> Unit,
     onCancel: () -> Unit
 ) {
+    val now = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
+
     val timePickerState = rememberTimePickerState(
-        initialHour = Clock.System.now().toLocalDateTime(TimeZone.UTC).hour + 2,
-        initialMinute = Clock.System.now().toLocalDateTime(TimeZone.UTC).hour,
+        initialHour = (now.hour + 2) % 24,
+        initialMinute = now.minute,
     )
+
+
     BasicAlertDialog(
         modifier = modifier.padding(8.dp),
         onDismissRequest = onCancel,
@@ -56,15 +60,13 @@ fun StickNoteTimePicker(
                         clockDialSelectedContentColor = MaterialTheme.colorScheme.primary,
                         clockDialUnselectedContentColor = MaterialTheme.colorScheme.onPrimaryContainer
                     ),
-                    state  = timePickerState
+                    state = timePickerState
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.Absolute.Right
                 ) {
-                    TextButton(
-                        onClick = onCancel
-                    ) {
+                    TextButton(onClick = onCancel) {
                         Text(
                             stringResource(R.string.cancelar),
                             style = MaterialTheme.typography.labelMedium.copy(
@@ -76,7 +78,7 @@ fun StickNoteTimePicker(
                         onClick = {
                             val hour = timePickerState.hour
                             val minute = timePickerState.minute
-                            onSucces(hour,minute)
+                            onSucces(hour, minute)
                             onCancel()
                         }
                     ) {
@@ -90,7 +92,6 @@ fun StickNoteTimePicker(
                 }
             }
         }
-
     }
 }
 
@@ -100,7 +101,7 @@ private fun StickNoteTimePickerPrev() {
     LembretesTheme {
         StickNoteTimePicker(
             onCancel = {},
-            onSucces = {h,m ->}
+            onSucces = { h, m -> }
         )
     }
 }

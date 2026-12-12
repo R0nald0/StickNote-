@@ -22,4 +22,14 @@
     <string name="configura_es">Configurações</string>
     <string name="tamanho_t_tulo_lembrete">Tamanho título lembrete</string>
     <string name="tamanho_descri_o_lembrete">Tamanho descrição lembrete</string>
+    <string name="aqui_voc_pode_buscar_os_lembretes_por_t_tulo_ou_tag">Aqui você pode buscar os lembretes por título ou tag.</string>
+    <string name="personalize_seu_perfil">Personalize seu perfil.</string>
+    <string name="clique_para_adicionar_ou_atualizar_a_sua_imagem_e_nome">Toque para adicionar ou atualizar a sua imagem e nome.</string>
+    <string name="lembrete">Lembrete</string>
+    <string name="aqui_voc_pode_iniciar_a_cria_o_de_lembretes_caso_ainda_n_o_tenha_criado_nehnum">"Aqui você pode iniciar a criação de lembretes,caso ainda não tenha criado nenhum."
+.</string>
+    <string name="criar_lembrete">Criar lembrete</string>
+    <string name="voc_ainda_n_o_adicionou_nenhum_lembrete">Você ainda não adicionou nenhum lembrete %1$s.</string>
+    <string name="voc_pode_deslizar_direita_para_atualizar_um_lembrete_ou_para_esquerda_para_exclu_lo">Você pode deslizar para a direita para atualizar um lembrete ou para a esquerda para excluí-lo.</string>
+    <string name="para_garantir_que_voc_receba_lembretes_importantes_este_aplicativo_precisa_da_permiss_o_de_alarme_isso_nos_permite_exibir_alertas_sobre_suas_tarefas_e_compromissos_no_momento_certo_conceda_a_permiss_o_para_manter_seus_lembretes_sempre_vista">Para garantir que você receba lembretes importantes,este aplicativo precisa da permissão de Alarme,Isso nos permite exibir alertas sobre suas tarefas e compromissos no momento certo.Conceda a permissão para manter seus lembretes sempre à vista!</string>
 </resources>

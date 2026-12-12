@@ -13,3 +13,17 @@
 .externalNativeBuild
 .cxx
 local.properties
+# Firebase config files
+**/google-services.json
+
+# Builds e arquivos sensiveis de assinatura
+app/release/
+*.aab
+*.apk
+*.jks
+*.keystore
+keystore.properties
+
+# Arquivos locais do Android Studio
+.idea/AndroidProjectSystem.xml
+.idea/deviceManager.xml

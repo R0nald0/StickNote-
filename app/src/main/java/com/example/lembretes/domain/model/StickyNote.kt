@@ -1,8 +1,11 @@
 package com.example.lembretes.domain.model
 
+import android.os.Parcelable
 import com.example.lembretes.data.entity.LembreteEntity
-typealias StickyNoteDomain =StickyNote
+import kotlinx.android.parcel.Parcelize
 
+typealias StickyNoteDomain =StickyNote
+@Parcelize
 data class StickyNote(
     val id : Int?,
     val name :String ="",
@@ -11,7 +14,7 @@ data class StickyNote(
     var isRemember : Boolean =false,
     val noticafitionId: Long,
     val tags:MutableList<String> = mutableListOf()
-)
+) : Parcelable
 
 
 fun StickyNote.toLembrete() = LembreteEntity(

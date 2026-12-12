@@ -40,9 +40,9 @@ fun IntroShowcaseScope.MenuNavStickNote(
                 StickNoteEnumFilterType.All -> 4
             }
             val  showCaseText = when (stickNoteEnumFilterType){
-             StickNoteEnumFilterType.Today -> "Filtre seus lembretes pela data de hoje"
-             StickNoteEnumFilterType.TOMORROW -> "Filtre seus lembretes pela data Amanhâ"
-             StickNoteEnumFilterType.All -> " e aqui visualize todos os lembretes criados"
+             StickNoteEnumFilterType.Today -> "Filtre seus lembretes pela data de hoje."
+             StickNoteEnumFilterType.TOMORROW -> "Veja seus lembretes para amanhã."
+             StickNoteEnumFilterType.All -> " e aqui visualize todos os lembretes criados."
          }
             StickChips(
                 modifier = Modifier.introShowCaseTarget(

@@ -6,6 +6,7 @@ import android.app.AlarmManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -88,13 +89,14 @@ fun AddStickNoteScreen(
 
     val context = LocalContext.current
 
-    if (stickNoteJson != null && stickNoteJson.isNotEmpty()) {
-        stickNote = Gson().fromJson(stickNoteJson, StickyNoteDomain::class.java)
-    }
 
     if (state.error != null) {
         onError(state.error!!)
         addUpdateViewModel.clearErroMessage()
+    }
+    if (stickNoteJson != null && stickNoteJson.isNotEmpty()) {
+        val decoded = Uri.decode(stickNoteJson)
+        stickNote = Gson().fromJson(decoded, StickyNoteDomain::class.java)
     }
 
     MyScreen(
@@ -273,7 +275,7 @@ fun MyScreen(
 
         StickNoteTagArea(
             modifier = Modifier,
-            limitCha = 3,
+            limitCha = 7,
             label = "Tag",
             tags = tags,
             tag = tag,
@@ -291,7 +293,7 @@ fun MyScreen(
                 }
             },
             onTextChange = {
-                if (it.length <= 3) {
+                if (it.length <= 7) {
                     tag = it.lowercase()
                 }
             }

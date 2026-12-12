@@ -5,19 +5,21 @@ plugins {
     id ("kotlin-parcelize")
     id("com.google.dagger.hilt.android")
     alias(libs.plugins.compose.compiler)
+    id("com.google.firebase.crashlytics")
+    id("com.google.gms.google-services")
 
 }
 
 android {
     namespace = "com.example.lembretes"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.example.lembretes"
+        applicationId = "com.andevr.lembretes"
         minSdk = 24
-        targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        targetSdk = 36
+        versionCode = 4
+        versionName = "1.0.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -37,7 +39,9 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -73,6 +77,11 @@ dependencies {
     implementation(libs.androidx.material3)
     implementation(libs.androidx.hilt.common)
     implementation(libs.androidx.work.runtime.ktx)
+
+    implementation(platform("com.google.firebase:firebase-bom:34.1.0"))
+    implementation("com.google.firebase:firebase-analytics")
+    implementation("com.google.firebase:firebase-crashlytics-ndk")
+
 
     implementation("com.airbnb.android:lottie-compose:6.6.7")
     implementation(libs.androidx.foundation.layout)

@@ -17,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -59,7 +60,7 @@ fun IntroStickNoteBoxExample(modifier: Modifier = Modifier, onHide: () -> Unit) 
         Spacer(modifier = modifier.height(20.dp))
         Text(
             modifier = Modifier.padding(18.dp),
-            text = "Você pode deslizar à direita para atualizar um lembrete ou para esquerda para excluí-lo.",
+            text = stringResource(R.string.voc_pode_deslizar_direita_para_atualizar_um_lembrete_ou_para_esquerda_para_exclu_lo),
             style = MaterialTheme.typography.bodyLarge.copy(
                 color = colorScheme.onPrimary,
                 fontWeight = FontWeight.W600

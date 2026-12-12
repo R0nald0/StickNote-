@@ -1,5 +1,6 @@
 package com.example.lembretes.presentation
 
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
@@ -201,7 +202,11 @@ class MainActivity : ComponentActivity() {
                                 context = this@MainActivity,
                                 onUpdate = { stickyNote ->
                                     val stickNoteJson = Gson().toJson(stickyNote)
-                                    navController.navigateToAddStiCkNote(stickNoteJson)
+                                    val encoded = Uri.encode(stickNoteJson)
+                                    selectedPage = AddStickNoteNavigation.route
+
+                                    navController.navigateToAddStiCkNote(encoded)
+
                                 },
                                 onNavigateToAddStickNote = {
                                     selectedPage = navigatoToAndClearBackStack(

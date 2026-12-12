@@ -1,9 +1,36 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">Lembretes</string>
+    <string name="title_activity_add_stick_note">AddStickNoteActivity</string>
+    <string name="editar_lembrete">Editar Lembrete</string>
+    <string name="adicionar_lembrete">Adicionar Lembrete</string>
+    <string name="descri_o">Descrição</string>
     <string name="salvar">Salvar</string>
-    <string name="permission_explication">Para garantir que você receba lembretes
-        importantes,este aplicativo precisa da permissão de notificações.Isso nos
-        permite exibir alertas sobre suas tarefas e compromissos no momento certo.
-        Conceda a permissão para manter seus lembretes sempre à vista!</string>
+    <string name="title_activity_description">DescriptionActivity</string>
+    <string name="permission_explication">Para garantir que você receba lembretes importantes,
+        este aplicativo precisa da permissão de notificações.Isso nos permite exibir
+        alertas sobre suas tarefas e compromissos no momento certo.Conceda a
+        permissão para manter seus lembretes sempre à vista!</string>
     <string name="negar">Negar</string>
+    <string name="ok">Conceder</string>
+    <string name="falha_ao_criar_notifica_o">Falha ao criar notificação</string>
+    <string name="cancelar">Cancelar</string>
+    <string name="aceitar">Aceitar</string>
+    <string name="confirmar">Confirmar</string>
+    <string name="tema_do_app">Tema do App</string>
+    <string name="vers_o_1_0_0">Versão 1.0.0</string>
+    <string name="lembrete_com_a_data_inv_lida">Data inválida para Ativar alarme</string>
+    <string name="configura_es">Configurações</string>
+    <string name="tamanho_t_tulo_lembrete">Tamanho título lembrete</string>
+    <string name="tamanho_descri_o_lembrete">Tamanho descrição lembrete</string>
+    <string name="aqui_voc_pode_buscar_os_lembretes_por_t_tulo_ou_tag">Aqui você pode buscar os lembretes por título ou tag.</string>
+    <string name="personalize_seu_perfil">Personalize seu perfil.</string>
+    <string name="clique_para_adicionar_ou_atualizar_a_sua_imagem_e_nome">Clique para adicionar ou atualizar a sua imagem e nome.</string>
+    <string name="lembrete">Lembrete</string>
+    <string name="aqui_voc_pode_iniciar_a_cria_o_de_lembretes_caso_ainda_n_o_tenha_criado_nehnum">Aqui você pode iniciar a criação de lembretes,caso ainda não tenha criado nehnum.</string>
+    <string name="criar_lembrete">Criar lembrete</string>
+    <string name="voc_ainda_n_o_adicionou_nenhum_lembrete">Você ainda não adicionou nenhum lembrete %1$s.</string>
+    <string name="voc_pode_deslizar_direita_para_atualizar_um_lembrete_ou_para_esquerda_para_exclu_lo">Você pode deslizar para a direita para atualizar um lembrete ou para a esquerda para excluí-lo.</string>
+    <string name="para_garantir_que_voc_receba_lembretes_importantes_este_aplicativo_precisa_da_permiss_o_de_alarme_isso_nos_permite_exibir_alertas_sobre_suas_tarefas_e_compromissos_no_momento_certo_conceda_a_permiss_o_para_manter_seus_lembretes_sempre_vista">
+        Para garantir que você receba lembretes importantes,este aplicativo precisa da permissão de Alarme,Isso nos permite exibir alertas sobre suas tarefas e compromissos no momento certo.Conceda a permissão para manter seus lembretes sempre à vista.
+    </string>
 </resources>

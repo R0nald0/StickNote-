@@ -52,9 +52,7 @@ fun ShowAndCheckShouldRationale(
     when (permi) {
         Manifest.permission.SCHEDULE_EXACT_ALARM -> {
             message =
-                "Para garantir que você receba lembretes importantes,este aplicativo precisa da permissão de Alarme,Isso nos permite exibir\n" +
-                        "alertas sobre suas tarefas e compromissos no momento certo.Conceda a\n" +
-                        "permissão para manter seus lembretes sempre à vista!"
+                stringResource(R.string.para_garantir_que_voc_receba_lembretes_importantes_este_aplicativo_precisa_da_permiss_o_de_alarme_isso_nos_permite_exibir_alertas_sobre_suas_tarefas_e_compromissos_no_momento_certo_conceda_a_permiss_o_para_manter_seus_lembretes_sempre_vista)
             showRationale = true
         }
 

@@ -28,6 +28,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -187,7 +188,10 @@ fun IntroShowcaseScope.StickNoteNoContent(
     ) {
         Text(
             textAlign = TextAlign.Center,
-            text = "Você ainda não adicionou nenhum lembrete ${getTextNameSearch(filterType)}.",
+            text = stringResource(
+                R.string.voc_ainda_n_o_adicionou_nenhum_lembrete,
+                getTextNameSearch(filterType)
+            ),
             style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp)
         )
         Spacer(modifier = Modifier.height(20.dp))
@@ -196,9 +200,8 @@ fun IntroShowcaseScope.StickNoteNoContent(
                 containerColor = colorScheme.primary,
             ),
             onClick = {
-                onNavigateToAddStickNote()
+              onNavigateToAddStickNote()
             }) {
-            //IntroStickNoteBoxExemple()
 
             Text(
                 modifier = Modifier.introShowCaseTarget(
@@ -211,7 +214,7 @@ fun IntroShowcaseScope.StickNoteNoContent(
                     content = {
                         Column {
                             Text(
-                                text = "Aqui você pode iniciar a criação de lembretes,caso ainda não tenha crirado nehnum",
+                                text = stringResource(R.string.aqui_voc_pode_iniciar_a_cria_o_de_lembretes_caso_ainda_n_o_tenha_criado_nehnum),
                                 style = MaterialTheme.typography.bodyLarge.copy(
                                     color = colorScheme.onPrimary,
                                     fontWeight = FontWeight.W600
@@ -221,7 +224,7 @@ fun IntroShowcaseScope.StickNoteNoContent(
                     }
                 ),
                 color = colorScheme.onPrimaryContainer,
-                text = "Criar lembrete",
+                text = stringResource(R.string.criar_lembrete),
                 style = MaterialTheme.typography.bodyMedium
             )
         }

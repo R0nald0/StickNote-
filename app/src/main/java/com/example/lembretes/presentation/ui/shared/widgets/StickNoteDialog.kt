@@ -18,14 +18,15 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -73,7 +74,7 @@ fun StickNoteDialog(
 @Composable
 fun ContentDialog(
     user: User?,
-    modifier: Modifier = Modifier,
+
     onDismissRequest : ()->Unit,
     onSave :(String,String)->Unit,
 ) {
@@ -81,8 +82,8 @@ fun ContentDialog(
     var name by rememberSaveable {
         mutableStateOf(user?.name ?: "")
     }
-    var isError by remember {
-        mutableStateOf(false)
+   val isError by remember {
+        derivedStateOf { name.length > 15 && name.isNotEmpty() }
     }
     var imagePefil by rememberSaveable {
         mutableStateOf(user?.photoProfile ?: "")
@@ -90,7 +91,6 @@ fun ContentDialog(
     val laucher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
     ) {uriImage ->
-
          if (uriImage == null) {
              Toast.makeText(context,"Nehuma Imagem Selecionada",  Toast.LENGTH_SHORT).show()
              return@rememberLauncherForActivityResult
@@ -98,8 +98,6 @@ fun ContentDialog(
 
         imagePefil = context.createJpgImageFromInputStream(uri = uriImage)
     }
-
-    isError = name.length > 10
 
         Column(
             modifier = Modifier
@@ -121,41 +119,53 @@ fun ContentDialog(
 
             )
             Spacer(modifier = Modifier.height(8.dp))
-            StickNoteTextField(
-                modifier = modifier,
+
+
+            OutlinedTextField(
                 value = name,
-                label = "Nome",
-                isError = isError,
-                onChange = {value->
-                    name = value
+                onValueChange = { value ->
+                    name = value.take(15)
                 },
-                maxLines = 1,
+                label = { Text("Nome") },
                 singleLine = true,
-                icon = { Icon(
-                    Icons.Default.Person ,
-                    contentDescription ="Icon person" ) },
-                trailingIcon = { Icon(
-                    Icons.Default.Info,
-                    contentDescription = "Info Icon",
-                    tint = Color.Red
-                ) },
-                supportTexting = {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth(),
-                        horizontalArrangement =
-                        if (isError) Arrangement.SpaceBetween
-                        else Arrangement.End
-                    ) {
-                         if (isError)  Text(text = "Mínimo de 10 caracteres ",
-                             style = MaterialTheme.typography.labelSmall
-                             )
-                        Text(text = "${name.length}/${10}",
-                            style = MaterialTheme.typography.labelSmall
-                            )
+                maxLines = 1,
+                leadingIcon = {
+                    Icon(Icons.Default.Person, contentDescription = "Icon person")
+                },
+                trailingIcon = {
+                    if (isError) {
+                        Icon(
+                            Icons.Default.Person,
+                            contentDescription = "Info Icon",
+                            tint = MaterialTheme.colorScheme.error
+                        )
                     }
-                }
+                },
+                supportingText = {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        if (isError) {
+                            Text(
+                                text = "Máximo de 15 caracteres",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
+                        Text(
+                            text = "${name.length}/15",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (isError) MaterialTheme.colorScheme.error
+                            else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                },
+                isError = isError,
+                modifier = Modifier.fillMaxWidth()
             )
+
+
             Spacer(modifier = Modifier.height(10.dp))
 
             Row (

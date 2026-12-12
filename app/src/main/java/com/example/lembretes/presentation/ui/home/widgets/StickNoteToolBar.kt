@@ -33,6 +33,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.capitalize
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.Locale
@@ -62,6 +63,11 @@ fun IntroShowcaseScope.StickNoteToolBar(
     val heightAnimate by animateDpAsState(targetValue = if (isClosed) 77.dp else 170.dp)
     val colorScheme = MaterialTheme.colorScheme
 
+    val isSingular = numberOfStickNotes <= 1
+    val agendadosText = if (isSingular) "lembrete agendado" else "lembretes agendados"
+    val have = if (isSingular) "tem" else "têm"
+    val userName = if (user.name.isEmpty())"" else " ${user.name.capitalize(Locale.current)}"
+
     Column(
         modifier = Modifier
             .background(
@@ -82,16 +88,13 @@ fun IntroShowcaseScope.StickNoteToolBar(
                 .padding(2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-
             Text(
                 modifier = modifier.weight(0.5f),
-                text = "Lembrete",
+                text = stringResource(R.string.lembrete),
                 style = MaterialTheme
                     .typography.titleLarge
                     .copy(color = colorScheme.onPrimaryContainer),
             )
-
-
 
             IconButton(
                 modifier = Modifier.introShowCaseTarget(
@@ -100,12 +103,11 @@ fun IntroShowcaseScope.StickNoteToolBar(
                         backgroundColor = Color(0xFF7C99AC),
                         backgroundAlpha = 0.98f,
                         targetCircleColor = Color.White,
-
                         ),
                     content = {
                         Column {
                             Text(
-                                text = "Aqui você pode buscar os lembretes por título ou tag",
+                                text = stringResource(R.string.aqui_voc_pode_buscar_os_lembretes_por_t_tulo_ou_tag),
                                 style = MaterialTheme.typography.bodyLarge.copy(
                                     color = colorScheme.onPrimary,
                                     fontWeight = FontWeight.W600
@@ -130,22 +132,23 @@ fun IntroShowcaseScope.StickNoteToolBar(
                             backgroundColor = Color(0xFF7C99AC),
                             backgroundAlpha = 0.98f,
                             targetCircleColor = Color.White
-
                         ),
                         content = {
                             Column {
-                                Text("Personalize seu perfil",
+                                Text(
+                                    stringResource(R.string.personalize_seu_perfil),
                                     style = MaterialTheme.typography.bodyLarge.copy(
                                         color = colorScheme.onPrimary,
                                         fontWeight = FontWeight.W500
                                     )
                                 )
-                                Text("Clique para adicionar ou atualizar a sua imagem e nome.",
+                                Text(
+                                    stringResource(R.string.clique_para_adicionar_ou_atualizar_a_sua_imagem_e_nome),
                                     style = MaterialTheme.typography.bodyLarge.copy(
                                         color = colorScheme.onPrimary,
                                         fontWeight = FontWeight.W600
                                     )
-                                    )
+                                )
                             }
                         }
 
@@ -167,23 +170,23 @@ fun IntroShowcaseScope.StickNoteToolBar(
             )
         }
         Spacer(modifier.height(15.dp))
+
         Text(
-            text = "Olá ${user.name.capitalize(Locale.current)},${daySection()}!!",
-            style = MaterialTheme.typography.titleLarge
-                .copy(
-                    fontWeight = FontWeight.Bold,
-                    color = colorScheme.onPrimaryContainer
-                )
+            text = "Olá${userName.take(15)}, ${daySection()}!!",
+            style = MaterialTheme.typography.titleLarge.copy(
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onPrimaryContainer
+            ),
+            maxLines = 1,
+
         )
 
         Row(
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            val agendadosText =
-                if (numberOfStickNotes <= 1) "lembrete agendado" else "lembretes agendados"
             Text(
-                text = "Você tem",
+                text = "Você $have",
                 style = MaterialTheme.typography.bodyLarge.copy(
                     color = colorScheme.onPrimaryContainer
                 ),
@@ -234,38 +237,3 @@ private fun daySection(): String {
     }
 }
 
-/*
-@Composable
-fun AnimatedSwipeColumn() {
-    val minHeight = 100.dp
-    val maxHeight = 400.dp
-    val heightPxRange = with(LocalDensity.current) { minHeight.toPx()..maxHeight.toPx() }
-
-    val animatedHeight = remember { Animatable(heightPxRange.endInclusive) }
-
-    val coroutineScope = rememberCoroutineScope()
-
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(with(LocalDensity.current) { animatedHeight.value.toDp() })
-            .background(Color.LightGray)
-            .pointerInput(Unit) {
-                detectVerticalDragGestures { _, dragAmount ->
-                    coroutineScope.launch {
-                        val newHeight = (animatedHeight.value - dragAmount).coerceIn(heightPxRange)
-                        animatedHeight.snapTo(newHeight)
-                    }
-                }
-            }
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(16.dp)
-        ) {
-            Text("Arraste para cima ou para baixo", fontSize = 18.sp)
-            // Adicione mais conteúdo conforme necessário
-        }
-    }
-}*/
