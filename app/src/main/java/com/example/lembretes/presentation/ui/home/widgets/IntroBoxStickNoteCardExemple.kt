@@ -44,9 +44,9 @@ fun IntroStickNoteBoxExample(modifier: Modifier = Modifier, onHide: () -> Unit) 
     ) {
 
 
-      val composition  by rememberLottieComposition(
-          spec = LottieCompositionSpec.RawRes(R.raw.card_v1)
-      )
+        val composition by rememberLottieComposition(
+            spec = LottieCompositionSpec.RawRes(R.raw.card_v1)
+        )
 
         LottieAnimation(
             alignment = Alignment.Center,

@@ -1,122 +1,94 @@
 package com.example.lembretes.data.repository
 
-import app.cash.turbine.test
 import com.example.lembretes.data.dao.LembreteDao
 import com.example.lembretes.data.entity.LembreteEntity
-
 import com.example.lembretes.domain.model.StickyNoteDomain
 import com.example.lembretes.domain.model.toLembrete
-import com.example.lembretes.utils.TestDispatcherRule
-import com.example.lembretes.utils.convertDateStringToLong
-
-import kotlinx.coroutines.test.runTest
-
 import com.google.common.truth.Truth.assertThat
-import kotlinx.coroutines.flow.flowOf
-import org.junit.After
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
 import org.junit.Before
-import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.Mock
 import org.mockito.Mockito
-import org.mockito.MockitoAnnotations
 import org.mockito.junit.MockitoJUnitRunner
-import java.util.Date
-
 
 @RunWith(MockitoJUnitRunner::class)
 class StickNoteRepositoryImplTest {
 
-    @get:Rule
-    val dispatcherRule = TestDispatcherRule()
-
     @Mock
-    lateinit var  lembreteDao : LembreteDao
+    lateinit var lembreteDao: LembreteDao
 
-    lateinit var stickNoteRepositoryImpl: StickNoteRepositoryImpl
+    private lateinit var repository: StickNoteRepositoryImpl
+    private val reminderDate = 1_694_304_000_000L
+
     @Before
     fun setUp() {
-        MockitoAnnotations.openMocks(this)
-        stickNoteRepositoryImpl = StickNoteRepositoryImpl(lembreteDao)
+        repository = StickNoteRepositoryImpl(lembreteDao)
     }
+
     @Test
     fun getStickyNotes_must_findAll_stickNote() = runTest {
+        Mockito.`when`(lembreteDao.findAll()).thenReturn(savedReminders())
 
-      // Mockito.`when`(lembreteDao.findAll()).thenReturn(buildListLStickNotes())
+        val reminders = repository.getStickyNotes().first()
 
-       stickNoteRepositoryImpl.getStickyNotes().collect{ listStick->
-          assertThat(listStick.size).isEqualTo(3)
-          assertThat(listStick[0]).isInstanceOf(StickyNoteDomain::class.java)
-          assertThat(listStick[0].name).isEqualTo("ler e caminhar")
-
-        }
-
+        assertThat(reminders).hasSize(3)
+        assertThat(reminders.first().name).isEqualTo("ler e caminhar")
     }
+
     @Test
-    fun getStickNoteByDatePeriodic_must_return_a_flow_of_stickNotes_by_periodic_date()= runTest{
-        val fistDate= Date().convertDateStringToLong("10/09/2023")!!
-        val secondDate = Date().convertDateStringToLong("10/09/2023")!!
+    fun getStickNoteByDatePeriodic_must_return_a_flow_of_stickNotes_by_periodic_date() = runTest {
+        Mockito.`when`(lembreteDao.findStickNoteByDate(reminderDate, reminderDate))
+            .thenReturn(savedReminders())
 
-        /*Mockito.`when`(lembreteDao.findStickNoteByDate(
-            firstDate =fistDate ,
-            secondDate =secondDate )).thenReturn(buildListLStickNotes()
-        ) */
+        val reminders = repository.getStickByPeriodicDate(reminderDate, reminderDate).first()
 
-        stickNoteRepositoryImpl.getStickByPeriodicDate( fistDate,secondDate).test {
-            val result = awaitItem()
-            awaitComplete()
-            assertThat(result.size).isEqualTo(3)
-            assertThat(result[1].dateTime).isEqualTo(fistDate)
-
-            cancel()
-        }
-
-
+        assertThat(reminders).hasSize(3)
+        assertThat(reminders[1].dateTime).isEqualTo(reminderDate)
     }
+
     @Test
     fun insert_must_add_stickNote_in_list() = runTest {
-        val stick = StickyNoteDomain(
-            -1, "beber agua", "beber agua a cafa 15 minutos", Date().time, false,
+        val reminder = StickyNoteDomain(
+            id = -1,
+            name = "beber agua",
+            description = "beber agua a cafa 15 minutos",
+            dateTime = reminderDate,
+            isRemember = false,
             noticafitionId = 123,
             tags = mutableListOf()
         )
+        Mockito.`when`(lembreteDao.insertLembrete(reminder.toLembrete())).thenReturn(1L)
 
-        Mockito.`when`(lembreteDao.insertLembrete(stick.toLembrete())).thenReturn(1)
-        val result = stickNoteRepositoryImpl.insert(stick)
-
-        assertThat(result).isEqualTo(1)
+        assertThat(repository.insert(reminder)).isEqualTo(1L)
     }
 
-    @After
-    fun tearDown() {
-    }
-
-    private fun buildListLStickNotes()= flowOf(
-        listOf(
+    private fun savedReminders() = listOf(
         LembreteEntity(
             id = 1,
             name = "ler e caminhar",
             description = "caminhar duas horas e ler",
-            dateTime = Date().convertDateStringToLong("10/09/2023")!!,
+            dateTime = reminderDate,
             isRemember = false,
-            tags = TODO()
+            tags = emptyList()
         ),
         LembreteEntity(
             id = 2,
             name = "ler e caminhar",
             description = "estudar kotlin",
-            dateTime = Date().convertDateStringToLong("10/09/2023")!!,
+            dateTime = reminderDate,
             isRemember = true,
-            tags = TODO()
+            tags = emptyList()
         ),
         LembreteEntity(
             id = 3,
             name = "desenhar",
             description = "desenhar algo",
-            dateTime = Date().convertDateStringToLong("10/09/2023")!!,
+            dateTime = reminderDate,
             isRemember = false,
-            tags = TODO()
+            tags = emptyList()
         )
-    ))
+    )
 }
