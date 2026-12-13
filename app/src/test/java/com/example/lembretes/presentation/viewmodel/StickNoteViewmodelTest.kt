@@ -1,30 +1,26 @@
 package com.example.lembretes.presentation.viewmodel
 
-import app.cash.turbine.test
+import android.util.Log
 import com.example.lembretes.domain.model.StickyNoteDomain
+import com.example.lembretes.domain.usecase.sticknote.DeleteStickNoteUseCase
+import com.example.lembretes.domain.usecase.sticknote.GetStickyNoteUseCase
+import com.example.lembretes.domain.usecase.sticknote.UpdateStickNoteUseCase
 import com.example.lembretes.domain.usecase.sticknote.ValidateStickNoteUseCase
-import com.example.lembretes.domain.usecase.sticknote.impl.DeleteStickNoteUseCaseImpl
-import com.example.lembretes.domain.usecase.sticknote.impl.GetStickyNoteUseCaseImpl
-import com.example.lembretes.domain.usecase.sticknote.impl.InsertStickNoteUseCase
-import com.example.lembretes.domain.usecase.sticknote.impl.UpdateStickNoteUseCaseImpl
-import com.example.lembretes.domain.usecase.user.FindUser
+import com.example.lembretes.presentation.model.StickNoteEnumFilterType
 import com.example.lembretes.utils.TestDispatcherRule
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.test.runTest
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import org.junit.After
-import org.junit.Before
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.Mock
 import org.mockito.Mockito
-import org.mockito.MockitoAnnotations
 import org.mockito.junit.MockitoJUnitRunner
-import java.util.Date
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(MockitoJUnitRunner::class)
 class StickNoteViewmodelTest {
 
@@ -32,117 +28,81 @@ class StickNoteViewmodelTest {
     val dispatcherRule = TestDispatcherRule()
 
     @Mock
-    lateinit var getStickyNoteUseCaseImpl: GetStickyNoteUseCaseImpl
-    @Mock
-    lateinit var updateStickyNoteUseCaseImpl: UpdateStickNoteUseCaseImpl
-    @Mock
-    lateinit var deleteStickyNoteUseCaseImpl: DeleteStickNoteUseCaseImpl
-    @Mock
-    lateinit var insertStickNoteUseCase: InsertStickNoteUseCase
-    @Mock
-    lateinit var  findUserUseCase: FindUser
-    @Mock
-    lateinit var validateUseCase : ValidateStickNoteUseCase
+    lateinit var getNotes: GetStickyNoteUseCase
 
+    @Mock
+    lateinit var updateNote: UpdateStickNoteUseCase
 
-    private lateinit var stickNoteViewmodel: StickNoteViewmodel
-    @Before
-    fun setUp() {
-        MockitoAnnotations.openMocks(this)
-        stickNoteViewmodel = StickNoteViewmodel(
-            getStickyNoteUseCaseImpl = getStickyNoteUseCaseImpl,
-            deleteStickNoteUseCase = deleteStickyNoteUseCaseImpl,
-            updateStickNoteUseCase = updateStickyNoteUseCaseImpl,
-            validateStickNoteUseCase = validateUseCase
-        )
-    }
+    @Mock
+    lateinit var deleteNote: DeleteStickNoteUseCase
 
-    @OptIn(ExperimentalCoroutinesApi::class)
-    val testDispatcher = UnconfinedTestDispatcher()
-    @After
-    fun tearDown() {
+    @Mock
+    lateinit var validateNote: ValidateStickNoteUseCase
 
-    }
-
-    @OptIn(ExperimentalCoroutinesApi::class)
     @Test
-    fun ShouldVerifStateInitialIsAEmptyList()= runTest() {
-        /*stickNoteViewmodel.stickNoteState.collect{
-            println("teste aw $it")
-        }
-        stickNoteViewmodel.stickNoteState.test {
-          val result  = awaitItem()
-            assertThat(result).isEqualTo(StickNoteState.Data(emptyList()))
-            cancel()
-        }*/
+    fun ShouldVerifStateInitialIsAEmptyList() = runTest {
+        val viewModel = createViewModel()
+        runCurrent()
 
+        assertThat(viewModel.uiState.value.listData).isEmpty()
     }
 
     @Test
-    fun  getStickNotes_must_return_a_lis_of_sstickNote()= runTest {
-        Mockito.`when`(getStickyNoteUseCaseImpl.getStickyNotes()).thenReturn(flowOf(
-            buildListLStickNotes()
-        ))
-       // stickNoteViewmodel.getStickNotes()
+    fun getStickNotes_must_return_a_lis_of_sstickNote() = runTest {
+        val reminders = listOf(sampleReminder)
+        val viewModel = createViewModel(allNotes = reminders)
+
+        viewModel.alterFilterType(StickNoteEnumFilterType.All)
+        runCurrent()
+
+        assertThat(viewModel.uiState.value.listData).isEqualTo(reminders)
     }
 
     @Test
     fun updateNotificatioStickNote() = runTest {
-        Mockito.`when`(
-            updateStickyNoteUseCaseImpl.updateNotificatioStickNote(
-                idStickNote =   1,
-                isRemember = true
-            )).thenReturn(Unit)
+        val reminder = sampleReminder.copy(isRemember = true)
+        Mockito.`when`(validateNote.validateUpdateNotifcation(reminder.dateTime)).thenReturn(true)
+        val viewModel = createViewModel()
+        val callbackMessages = mutableListOf<String?>()
 
-        stickNoteViewmodel.uiState.test {
-            val retorno = awaitItem()
-                 awaitComplete()
-            println(retorno)
-            cancel()
+        Mockito.mockStatic(Log::class.java).use {
+            viewModel.updateNotificatioStickNote(reminder) { callbackMessages.add(it) }
+            runCurrent()
         }
+
+        Mockito.verify(updateNote).updateNotificatioStickNote(requireNotNull(reminder.id), true)
+        assertThat(callbackMessages).containsExactly(null as String?)
     }
 
     @Test
-   fun  getStickNotesToday_must_return_stickNote_of_today()= runTest{
-        val date = Date().time
-        Mockito.`when`(getStickyNoteUseCaseImpl.getStickNotesToday()).thenReturn(flowOf(
-            buildListLStickNotes()
-        ))
+    fun getStickNotesToday_must_return_stickNote_of_today() = runTest {
+        val reminders = listOf(sampleReminder)
+        val viewModel = createViewModel(todayNotes = reminders)
+        runCurrent()
 
+        assertThat(viewModel.uiState.value.listData).isEqualTo(reminders)
+        assertThat(viewModel.uiState.value.filterType).isEqualTo(StickNoteEnumFilterType.Today)
     }
 
     @Test
     fun insertStickNote() {}
 
-}
+    private suspend fun createViewModel(
+        allNotes: List<StickyNoteDomain> = emptyList(),
+        todayNotes: List<StickyNoteDomain> = emptyList(),
+    ): StickNoteViewmodel {
+        Mockito.`when`(getNotes.getStickyNotes()).thenReturn(flowOf(allNotes))
+        Mockito.`when`(getNotes.getStickNotesToday()).thenReturn(flowOf(todayNotes))
+        return StickNoteViewmodel(getNotes, updateNote, deleteNote, validateNote)
+    }
 
-fun buildListLStickNotes()= listOf(
-    StickyNoteDomain(
+    private val sampleReminder = StickyNoteDomain(
         id = 1,
         name = "ler e caminhar",
         description = "caminhar duas horas e ler",
-        dateTime = Date().time,
+        dateTime = 1_694_304_000_000L,
         isRemember = false,
         noticafitionId = 12234,
         tags = mutableListOf()
-    ),
-    StickyNoteDomain(
-        id = 2,
-        name = "ler e caminhar",
-        description = "estudar kotlin",
-        dateTime = Date().time,
-        isRemember = true,
-        noticafitionId = 1234,
-        tags = mutableListOf()
-    ),
-    StickyNoteDomain(
-        id = 3,
-        name = "desenhar",
-        description = "desenhar algo",
-        dateTime = Date().time,
-        isRemember = false,
-        noticafitionId = 123,
-        tags = mutableListOf()
     )
-)
-
+}

@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.jetbrainsKotlinAndroid)
@@ -10,6 +12,27 @@ plugins {
 
 }
 
+val signingPropertiesFile = rootProject.file("keystore.properties")
+val signingProperties = Properties().apply {
+    if (signingPropertiesFile.isFile) {
+        signingPropertiesFile.inputStream().use { load(it) }
+    }
+}
+
+val signingEnvironment = mapOf(
+    "storeFile" to providers.environmentVariable("KEYSTORE_PATH").orNull,
+    "storePassword" to providers.environmentVariable("KEYSTORE_PASSWORD").orNull,
+    "keyAlias" to providers.environmentVariable("KEY_ALIAS").orNull,
+    "keyPassword" to providers.environmentVariable("KEY_PASSWORD").orNull,
+)
+val useSigningEnvironment = signingEnvironment.values.any { it != null }
+val configureReleaseSigning = useSigningEnvironment || signingPropertiesFile.isFile
+val releaseSigning = if (useSigningEnvironment) {
+    signingEnvironment
+} else {
+    signingEnvironment.mapValues { (property, _) -> signingProperties.getProperty(property) }
+}
+
 android {
     namespace = "com.example.lembretes"
     compileSdk = 36
@@ -18,8 +41,14 @@ android {
         applicationId = "com.andevr.lembretes"
         minSdk = 24
         targetSdk = 36
-        versionCode = 4
-        versionName = "1.0.3"
+        versionCode = providers.gradleProperty("releaseVersionCode").map { value ->
+            val code = value.toIntOrNull()
+            require(code != null && code in 1..2_100_000_000) {
+                "releaseVersionCode must be an integer between 1 and 2100000000."
+            }
+            code
+        }.getOrElse(4)
+        versionName = providers.gradleProperty("releaseVersionName").getOrElse("1.0.3")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -37,8 +66,27 @@ android {
 
     }
 
+    signingConfigs {
+        if (configureReleaseSigning) {
+            val missing = releaseSigning.filterValues { it.isNullOrBlank() }.keys
+            require(missing.isEmpty()) {
+                "Missing release signing settings: ${missing.joinToString()}."
+            }
+
+            create("release") {
+                storeFile = rootProject.file(requireNotNull(releaseSigning["storeFile"]))
+                storePassword = releaseSigning["storePassword"]
+                keyAlias = releaseSigning["keyAlias"]
+                keyPassword = releaseSigning["keyPassword"]
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (configureReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             isMinifyEnabled = true
             isShrinkResources = true
 
