@@ -3,6 +3,7 @@ package com.example.lembretes.presentation.ui.shared.widgets
 import android.content.res.Configuration
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -88,8 +89,8 @@ fun ContentDialog(
     var imagePefil by rememberSaveable {
         mutableStateOf(user?.photoProfile ?: "")
     }
-    val laucher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.GetContent()
+    val photoPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
     ) {uriImage ->
          if (uriImage == null) {
              Toast.makeText(context,"Nehuma Imagem Selecionada",  Toast.LENGTH_SHORT).show()
@@ -114,7 +115,7 @@ fun ContentDialog(
             ImagePerfil(
                 uriImage = imagePefil ,
                 onAddPhoto = {
-                laucher.launch("image/*")
+                    photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
             }
 
             )

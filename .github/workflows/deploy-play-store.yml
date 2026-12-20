@@ -1,16 +1,15 @@
 name: Publicar no teste interno
 
 on:
+  push:
+    branches:
+      - main
   workflow_dispatch:
     inputs:
-      version_code:
-        description: "Version code ainda não usado no Google Play"
-        type: string
-        required: true
       version_name:
-        description: "Versão exibida no app (exemplo 1.0.4)"
+        description: "Nome de versão opcional. Deixe vazio para gerar automaticamente."
         type: string
-        required: true
+        required: false
 
 permissions:
   contents: read
@@ -20,8 +19,16 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publish:
+  validate:
+    name: Validar o commit
     if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/ci.yml
+    secrets:
+      GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+
+  publish:
+    name: Publicar no teste interno
+    needs: validate
     runs-on: ubuntu-24.04
     environment: play-internal
     steps:
@@ -45,8 +52,7 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-          RELEASE_VERSION_CODE: ${{ inputs.version_code }}
-          RELEASE_VERSION_NAME: ${{ inputs.version_name }}
+          REQUESTED_VERSION_NAME: ${{ inputs.version_name }}
         run: |
           for name in GOOGLE_SERVICES_JSON_BASE64 KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
             if [[ -z "${!name}" ]]; then
@@ -55,16 +61,35 @@ jobs:
             fi
           done
 
+          version_code=$((4 + GITHUB_RUN_NUMBER))
+          version_name="${REQUESTED_VERSION_NAME:-1.0.$((version_code - 1))}"
+          printf 'Gerando a versão %s com código %s\n' "$version_name" "$version_code"
+
           umask 077
           trap 'rm -f -- "$KEYSTORE_PATH"' EXIT
           printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > app/google-services.json
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
 
           bash ./gradlew --no-daemon :app:bundleRelease \
-            "-PreleaseVersionCode=$RELEASE_VERSION_CODE" \
-            "-PreleaseVersionName=$RELEASE_VERSION_NAME"
+            "-PreleaseVersionCode=$version_code" \
+            "-PreleaseVersionName=$version_name"
+
+      - name: Conferir o commit atual da main
+        id: main_tip
+        shell: bash
+        run: |
+          remote_main=$(git ls-remote --exit-code origin refs/heads/main)
+          read -r current_sha _ <<< "$remote_main"
+
+          if [[ "$GITHUB_SHA" == "$current_sha" ]]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "current=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::A main já avançou. Esta execução será encerrada sem enviar o AAB."
+          fi
 
       - name: Enviar à faixa de teste interno
+        if: steps.main_tip.outputs.current == 'true'
         uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_STORE_SERVICE_ACCOUNT_JSON }}
