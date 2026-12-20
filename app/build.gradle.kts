@@ -36,6 +36,7 @@ val releaseSigning = if (useSigningEnvironment) {
 android {
     namespace = "com.example.lembretes"
     compileSdk = 36
+    providers.gradleProperty("releaseNdkVersion").orNull?.let { ndkVersion = it }
 
     defaultConfig {
         applicationId = "com.andevr.lembretes"
@@ -89,6 +90,9 @@ android {
             }
             isMinifyEnabled = true
             isShrinkResources = true
+            ndk {
+                debugSymbolLevel = "SYMBOL_TABLE"
+            }
 
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
