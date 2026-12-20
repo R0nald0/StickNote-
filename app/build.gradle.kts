@@ -36,6 +36,7 @@ val releaseSigning = if (useSigningEnvironment) {
 android {
     namespace = "com.example.lembretes"
     compileSdk = 36
+    providers.gradleProperty("releaseNdkVersion").orNull?.let { ndkVersion = it }
 
     defaultConfig {
         applicationId = "com.andevr.lembretes"

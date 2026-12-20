@@ -70,7 +70,7 @@ jobs:
           printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > app/google-services.json
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
 
-          bash ./gradlew --no-daemon :app:bundleRelease \
+          bash ./gradlew --no-daemon :app:bundleRelease -PreleaseNdkVersion=27.3.13750724 \
             "-PreleaseVersionCode=$version_code" \
             "-PreleaseVersionName=$version_name"
 
